@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#287ba5">
+    <title>Local Grocery Scanner</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/lib/html5-qrcode.min.js"></script>
+    <script src="/js/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Local Grocery Scanner home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span>Local Grocery<span class="brand-light"> Scanner</span></span>
+      </a>
+      <span class="topbar-note"><span class="status-dot"></span> STORE INVENTORY</span>
+    </header>
+
+    <main class="page-shell">
+      <div id="offline-banner" class="offline-banner" role="status" hidden>Offline mode: showing saved product data</div>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">A LITTLE CLOSER TO HOME</p>
+          <h1 id="page-title">Local Grocery Scanner</h1>
+          <p class="intro-copy">Scan an item to see what's on the shelf and where to find it.</p>
+        </div>
+        <div class="intro-stamp" aria-hidden="true"><span>GOOD FOOD</span><strong>↗</strong><span>GOOD NEIGHBORS</span></div>
+      </section>
+
+      <section class="workspace" aria-label="Barcode scanner and product details">
+        <div class="scanner-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 / SCAN AN ITEM</p>
+              <h2>Find a product</h2>
+            </div>
+            <span class="scan-icon" aria-hidden="true">⌗</span>
+          </div>
+
+          <div id="reader" class="reader" aria-label="Camera barcode scanner">
+            <div class="reader-placeholder" id="reader-placeholder">
+              <span class="viewfinder" aria-hidden="true"><i></i></span>
+              <p>Camera preview appears here</p>
+            </div>
+          </div>
+          <p id="scanner-status" class="scanner-status" role="status">Ready when you are. Camera access may be requested.</p>
+
+          <div class="button-row">
+            <button id="start-scan" class="button button-primary" type="button"><span aria-hidden="true">◉</span> Start scan</button>
+            <button id="stop-scan" class="button button-secondary" type="button" disabled><span aria-hidden="true">■</span> Stop scan</button>
+          </div>
+
+          <div class="divider"><span>OR LOOK IT UP</span></div>
+          <form id="search-form" class="search-form">
+            <label class="visually-hidden" for="barcode-input">Barcode number</label>
+            <input id="barcode-input" name="barcode" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter barcode number">
+            <button class="button button-search" type="submit" aria-label="Search barcode">Search <span aria-hidden="true">→</span></button>
+          </form>
+          <input id="image-input" class="visually-hidden" type="file" accept="image/*">
+          <button id="upload-image" class="upload-button" type="button"><span aria-hidden="true">↥</span> Upload barcode photo</button>
+        </div>
+
+        <div class="details-panel">
+          <div class="section-heading details-heading">
+            <div>
+              <p class="eyebrow">02 / PRODUCT DETAILS</p>
+              <h2>On the shelf</h2>
+            </div>
+            <span class="detail-number">DETAILS</span>
+          </div>
+          <div id="result" class="result" aria-live="polite" aria-atomic="true">
+            <div class="empty-state">
+              <div class="empty-art" aria-hidden="true"><span>✳</span><span>⌑</span></div>
+              <h3>Nothing scanned yet</h3>
+              <p>Your product details will show up here.</p>
+            </div>
+          </div>
+          <section class="recent-section" aria-labelledby="recent-title">
+            <div class="recent-heading"><h3 id="recent-title">Recent scans</h3><span id="recent-count">0</span></div>
+            <ol id="recent-list" class="recent-list">
+              <li class="recent-empty">Scanned items will appear here.</li>
+            </ol>
+          </section>
+        </div>
+      </section>
+
+      <footer class="page-footer"><span>KNOW YOUR FOOD. SUPPORT YOUR NEIGHBORHOOD.</span><span>MINNESOTA, USA <b>✳</b></span></footer>
+    </main>
+  </body>
+</html>

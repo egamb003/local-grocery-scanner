@@ -1,0 +1,82 @@
+[
+  {
+    "barcode": "0016000275641",
+    "name": "Honey Nut O's",
+    "brand": "North Star Cereal Co.",
+    "category": "Cereal",
+    "price": 4.79,
+    "stock": 18,
+    "aisle": "Aisle 4",
+    "isLocal": true
+  },
+  {
+    "barcode": "0078742005150",
+    "name": "Organic Whole Milk",
+    "brand": "Good & Gather",
+    "category": "Dairy",
+    "price": 5.29,
+    "stock": 3,
+    "aisle": "Aisle 8 · Dairy",
+    "isLocal": false
+  },
+  {
+    "barcode": "0049000006346",
+    "name": "Sparkling Water, Lime",
+    "brand": "LaCroix",
+    "category": "Beverages",
+    "price": 4.99,
+    "stock": 0,
+    "aisle": "Aisle 2",
+    "isLocal": false
+  },
+  {
+    "barcode": "0037000098765",
+    "name": "Wild Rice Soup",
+    "brand": "Boundary Waters Pantry",
+    "category": "Soup",
+    "price": 6.49,
+    "stock": 12,
+    "aisle": "Aisle 6",
+    "isLocal": true
+  },
+  {
+    "barcode": "0085001234567",
+    "name": "Honeycrisp Apple Cider",
+    "brand": "Prairie Orchard",
+    "category": "Juice",
+    "price": 7.99,
+    "stock": 4,
+    "aisle": "Aisle 2 · Seasonal",
+    "isLocal": true
+  },
+  {
+    "barcode": "0001111041700",
+    "name": "Creamy Peanut Butter",
+    "brand": "Jif",
+    "category": "Spreads",
+    "price": 3.89,
+    "stock": 24,
+    "aisle": "Aisle 5",
+    "isLocal": false
+  },
+  {
+    "barcode": "0002840016370",
+    "name": "Crispy Sea Salt Chips",
+    "brand": "Kettle Brand",
+    "category": "Snacks",
+    "price": 4.29,
+    "stock": 2,
+    "aisle": "Aisle 3",
+    "isLocal": false
+  },
+  {
+    "barcode": "0012345678905",
+    "name": "Dark Chocolate Bar",
+    "brand": "Lake & Loom",
+    "category": "Candy",
+    "price": 2.99,
+    "stock": 31,
+    "aisle": "Aisle 7 · Checkout",
+    "isLocal": false
+  }
+]
