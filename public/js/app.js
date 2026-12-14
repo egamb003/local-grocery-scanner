@@ -19,11 +19,19 @@ const recentList = document.getElementById('recent-list');
 const recentCount = document.getElementById('recent-count');
 const readerPlaceholder = document.getElementById('reader-placeholder');
 const offlineBanner = document.getElementById('offline-banner');
-const catalogStorageKey = 'local-grocery-scanner-products';
+const workspace = document.querySelector('.workspace');
+const managerView = document.getElementById('manager-view');
+const managerLink = document.getElementById('manager-link');
+const backToCheckLink = document.getElementById('back-to-check');
+const reportList = document.getElementById('report-list');
+const catalogStorageKey = 'shelf-check-products-v2';
+const legacyCatalogStorageKey = 'local-grocery-scanner-products';
+const reportStorageKey = 'shelf-check-pending-reports';
 
 let scannerRunning = false;
 let lastDetectedBarcode = '';
 let recentScans = [];
+let flushingReports = false;
 
 function setScannerStatus(message) {
   scannerStatus.textContent = message;
@@ -33,6 +41,10 @@ function updateOfflineBanner() {
   offlineBanner.hidden = navigator.onLine;
 }
 
+function normalizeBarcode(barcode) {
+  return String(barcode).replace(/^0+/, '') || '0';
+}
+
 async function refreshSavedCatalog() {
   try {
     const response = await fetch('/api/products');
@@ -40,6 +52,7 @@ async function refreshSavedCatalog() {
     const products = await response.json();
     if (Array.isArray(products)) {
       localStorage.setItem(catalogStorageKey, JSON.stringify(products));
+      localStorage.removeItem(legacyCatalogStorageKey);
     }
   } catch (error) {
     // Keep the last saved catalog when offline.
@@ -56,7 +69,7 @@ function getSavedCatalog() {
 }
 
 function showSavedProduct(barcode) {
-  const product = getSavedCatalog().find((item) => item.barcode === barcode);
+  const product = getSavedCatalog().find((item) => normalizeBarcode(item.barcode) === normalizeBarcode(barcode));
   if (product) {
     renderProduct(product);
     addRecentScan(barcode, product.name);
@@ -127,6 +140,76 @@ function makeFact(label, value, extraClass = '') {
   return fact;
 }
 
+function getStockStatus(product) {
+  const shelfStock = Number(product.shelfStock) || 0;
+  const backroomStock = Number(product.backroomStock) || 0;
+  const reorderPoint = Number(product.reorderPoint) || 0;
+
+  if (shelfStock === 0 && backroomStock === 0) {
+    return { text: 'Out of stock: reorder', className: 'stock-status-out' };
+  }
+  if (shelfStock > reorderPoint) {
+    return { text: 'In stock', className: 'stock-status-in' };
+  }
+  if (backroomStock > 0) {
+    return { text: `Restock shelf: ${backroomStock} in backroom`, className: 'stock-status-restock' };
+  }
+  return { text: 'Low: reorder soon', className: 'stock-status-low' };
+}
+
+function readQueuedReports() {
+  try {
+    const queued = JSON.parse(localStorage.getItem(reportStorageKey) || '[]');
+    return Array.isArray(queued) ? queued : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveQueuedReport(report) {
+  const queued = readQueuedReports();
+  queued.push({ queueId: `${Date.now()}-${Math.random()}`, report });
+  localStorage.setItem(reportStorageKey, JSON.stringify(queued));
+}
+
+function updateReportFeedback(barcode, message) {
+  const feedback = [...document.querySelectorAll('.report-feedback')]
+    .find((item) => item.dataset.barcode === barcode);
+  if (feedback) feedback.textContent = message;
+}
+
+async function postReport(report) {
+  const response = await fetch('/api/reports', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(report)
+  });
+  if (!response.ok) throw new Error('The report could not be sent.');
+  return response.json();
+}
+
+async function flushQueuedReports() {
+  if (!navigator.onLine || flushingReports) return;
+  flushingReports = true;
+  let queued = readQueuedReports();
+
+  try {
+    while (queued.length && navigator.onLine) {
+      const current = queued[0];
+      try {
+        await postReport(current.report);
+      } catch (error) {
+        break;
+      }
+      updateReportFeedback(current.report.barcode, 'Reported');
+      queued = queued.filter((item) => item.queueId !== current.queueId);
+      localStorage.setItem(reportStorageKey, JSON.stringify(queued));
+    }
+  } finally {
+    flushingReports = false;
+  }
+}
+
 function renderProduct(product) {
   result.replaceChildren();
 
@@ -140,13 +223,6 @@ function renderProduct(product) {
   category.textContent = product.category;
   topline.append(category);
 
-  if (product.isLocal) {
-    const badge = document.createElement('span');
-    badge.className = 'local-badge';
-    badge.innerHTML = '<span aria-hidden="true">✳</span> Local product';
-    topline.append(badge);
-  }
-
   const name = document.createElement('h3');
   name.textContent = product.name;
   const brand = document.createElement('p');
@@ -156,22 +232,152 @@ function renderProduct(product) {
   price.className = 'product-price';
   price.textContent = `$${Number(product.price).toFixed(2)}`;
 
-  let stockText = `${product.stock} in stock`;
-  let stockClass = '';
-  if (product.stock === 0) {
-    stockText = 'Out of stock';
-    stockClass = 'stock-out';
-  } else if (product.stock < 5) {
-    stockText = `Low stock · ${product.stock} left`;
-    stockClass = 'stock-low';
-  }
+  const status = getStockStatus(product);
+  const statusBanner = document.createElement('div');
+  statusBanner.className = `stock-status ${status.className}`;
+  statusBanner.textContent = status.text;
 
   const facts = document.createElement('div');
   facts.className = 'product-facts';
-  facts.append(makeFact('Availability', stockText, stockClass), makeFact('Find it', product.aisle));
-  card.append(topline, name, brand, price, facts);
+  facts.append(
+    makeFact('On shelf', String(product.shelfStock)),
+    makeFact('In backroom', String(product.backroomStock)),
+    makeFact('Location', `${product.aisle}, ${product.shelf}`)
+  );
+
+  const reportForm = document.createElement('form');
+  reportForm.className = 'report-form';
+  const note = document.createElement('textarea');
+  note.className = 'report-note';
+  note.name = 'note';
+  note.rows = 2;
+  note.maxLength = 500;
+  note.placeholder = 'Optional note for the manager';
+  note.setAttribute('aria-label', 'Optional note for the manager');
+  const reportActions = document.createElement('div');
+  reportActions.className = 'report-actions';
+  const reportButton = document.createElement('button');
+  reportButton.className = 'button button-primary report-button';
+  reportButton.type = 'submit';
+  reportButton.textContent = 'Report to manager';
+  const reportFeedback = document.createElement('p');
+  reportFeedback.className = 'report-feedback';
+  reportFeedback.dataset.barcode = product.barcode;
+  reportFeedback.setAttribute('role', 'status');
+  reportActions.append(reportButton, reportFeedback);
+  reportForm.append(note, reportActions);
+  reportForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    reportButton.disabled = true;
+    const report = {
+      barcode: product.barcode,
+      productName: product.name,
+      status: status.text,
+      note: note.value.trim(),
+      time: new Date().toISOString()
+    };
+
+    if (!navigator.onLine) {
+      try {
+        saveQueuedReport(report);
+        reportFeedback.textContent = 'Saved, will send when online.';
+      } catch (error) {
+        reportFeedback.textContent = 'Could not save this report on this device.';
+      } finally {
+        reportButton.disabled = false;
+      }
+      return;
+    }
+
+    try {
+      await postReport(report);
+      reportFeedback.textContent = 'Reported';
+    } catch (error) {
+      try {
+        saveQueuedReport(report);
+        reportFeedback.textContent = 'Saved, will send when online.';
+      } catch (storageError) {
+        reportFeedback.textContent = 'Could not save this report on this device.';
+      }
+    } finally {
+      reportButton.disabled = false;
+    }
+  });
+
+  card.append(topline, name, brand, price, statusBanner, facts, reportForm);
   result.append(card);
 }
+
+function appendReportText(parent, tagName, className, text) {
+  const element = document.createElement(tagName);
+  element.className = className;
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+async function loadManagerReports() {
+  reportList.replaceChildren();
+  const loading = appendReportText(reportList, 'p', 'manager-message', 'Loading reports…');
+
+  try {
+    const response = await fetch('/api/reports');
+    if (!response.ok) throw new Error('Could not load reports.');
+    const reports = await response.json();
+    reportList.replaceChildren();
+
+    if (reports.length === 0) {
+      appendReportText(reportList, 'p', 'manager-message', 'No reports yet.');
+      return;
+    }
+
+    for (const report of reports) {
+      const row = document.createElement('article');
+      row.className = `report-row${report.done ? ' report-row-done' : ''}`;
+      const details = document.createElement('div');
+      details.className = 'report-details';
+      appendReportText(details, 'h3', 'report-product-name', report.productName);
+      appendReportText(details, 'p', 'report-meta', `${report.status} · ${report.barcode}`);
+      if (report.note) appendReportText(details, 'p', 'report-note-text', report.note);
+      const date = new Date(report.time);
+      appendReportText(details, 'time', 'report-time', Number.isNaN(date.getTime()) ? report.time : date.toLocaleString());
+
+      const doneButton = document.createElement('button');
+      doneButton.className = 'button button-secondary done-button';
+      doneButton.type = 'button';
+      doneButton.textContent = report.done ? 'Done' : 'Mark done';
+      doneButton.disabled = report.done;
+      doneButton.addEventListener('click', async () => {
+        doneButton.disabled = true;
+        try {
+          const update = await fetch(`/api/reports/${encodeURIComponent(report.id)}`, { method: 'PATCH' });
+          if (!update.ok) throw new Error('Could not update report.');
+          await loadManagerReports();
+        } catch (error) {
+          doneButton.disabled = false;
+          doneButton.textContent = 'Try again';
+        }
+      });
+      row.append(details, doneButton);
+      reportList.append(row);
+    }
+  } catch (error) {
+    loading.textContent = 'Could not load reports. Check your connection and try again.';
+  }
+}
+
+managerLink.addEventListener('click', (event) => {
+  event.preventDefault();
+  workspace.hidden = true;
+  managerView.hidden = false;
+  loadManagerReports();
+});
+
+backToCheckLink.addEventListener('click', (event) => {
+  event.preventDefault();
+  managerView.hidden = true;
+  workspace.hidden = false;
+});
 
 function renderNotFound(barcode) {
   result.replaceChildren();
@@ -304,9 +510,13 @@ imageInput.addEventListener('change', async () => {
 
 renderRecentScans();
 updateOfflineBanner();
-window.addEventListener('online', updateOfflineBanner);
+window.addEventListener('online', () => {
+  updateOfflineBanner();
+  flushQueuedReports();
+});
 window.addEventListener('offline', updateOfflineBanner);
 refreshSavedCatalog();
+flushQueuedReports();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/service-worker.js').catch((error) => {

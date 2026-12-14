@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#287ba5">
-    <title>Local Grocery Scanner</title>
+    <title>Shelf Check</title>
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,20 +16,20 @@
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Local Grocery Scanner home">
-        <span class="brand-mark" aria-hidden="true">L</span>
-        <span>Local Grocery<span class="brand-light"> Scanner</span></span>
+      <a class="brand" href="/" aria-label="Shelf Check home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Shelf <span class="brand-light">Check</span></span>
       </a>
-      <span class="topbar-note"><span class="status-dot"></span> STORE INVENTORY</span>
+      <div class="topbar-actions"><span class="topbar-note"><span class="status-dot"></span> STORE INVENTORY</span><a id="manager-link" class="manager-link" href="#manager-view">Manager view</a></div>
     </header>
 
     <main class="page-shell">
       <div id="offline-banner" class="offline-banner" role="status" hidden>Offline mode: showing saved product data</div>
       <section class="intro" aria-labelledby="page-title">
         <div>
-          <p class="eyebrow">A LITTLE CLOSER TO HOME</p>
-          <h1 id="page-title">Local Grocery Scanner</h1>
-          <p class="intro-copy">Scan an item to see what's on the shelf and where to find it.</p>
+          <p class="eyebrow">STORE STOCK CHECK</p>
+          <h1 id="page-title">Shelf Check</h1>
+          <p class="intro-copy">Scan a product to check stock and where it goes.</p>
         </div>
         <div class="intro-stamp" aria-hidden="true"><span>GOOD FOOD</span><strong>↗</strong><span>GOOD NEIGHBORS</span></div>
       </section>
@@ -91,7 +91,15 @@
         </div>
       </section>
 
-      <footer class="page-footer"><span>KNOW YOUR FOOD. SUPPORT YOUR NEIGHBORHOOD.</span><span>MINNESOTA, USA <b>✳</b></span></footer>
+      <section id="manager-view" class="manager-view" aria-labelledby="manager-title" hidden>
+        <div class="manager-heading">
+          <div><p class="eyebrow">STORE INVENTORY</p><h2 id="manager-title">Manager reports</h2></div>
+          <a id="back-to-check" class="manager-link" href="/">Back to stock check</a>
+        </div>
+        <div id="report-list" class="report-list" aria-live="polite"></div>
+      </section>
+
+      <footer class="page-footer"><span>STOCK CHECK · SHELF REPLENISHMENT · TEAM REPORTS</span><span>STORE INVENTORY <b>✳</b></span></footer>
     </main>
   </body>
 </html>

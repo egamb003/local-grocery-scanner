@@ -1,82 +1,74 @@
 [
   {
-    "barcode": "0016000275641",
-    "name": "Honey Nut O's",
-    "brand": "North Star Cereal Co.",
-    "category": "Cereal",
-    "price": 4.79,
-    "stock": 18,
-    "aisle": "Aisle 4",
-    "isLocal": true
-  },
-  {
-    "barcode": "0078742005150",
-    "name": "Organic Whole Milk",
-    "brand": "Good & Gather",
-    "category": "Dairy",
-    "price": 5.29,
-    "stock": 3,
-    "aisle": "Aisle 8 · Dairy",
-    "isLocal": false
-  },
-  {
-    "barcode": "0049000006346",
-    "name": "Sparkling Water, Lime",
-    "brand": "LaCroix",
-    "category": "Beverages",
-    "price": 4.99,
-    "stock": 0,
-    "aisle": "Aisle 2",
-    "isLocal": false
-  },
-  {
-    "barcode": "0037000098765",
-    "name": "Wild Rice Soup",
-    "brand": "Boundary Waters Pantry",
-    "category": "Soup",
-    "price": 6.49,
-    "stock": 12,
-    "aisle": "Aisle 6",
-    "isLocal": true
-  },
-  {
-    "barcode": "0085001234567",
-    "name": "Honeycrisp Apple Cider",
-    "brand": "Prairie Orchard",
-    "category": "Juice",
-    "price": 7.99,
-    "stock": 4,
-    "aisle": "Aisle 2 · Seasonal",
-    "isLocal": true
-  },
-  {
-    "barcode": "0001111041700",
-    "name": "Creamy Peanut Butter",
-    "brand": "Jif",
-    "category": "Spreads",
-    "price": 3.89,
-    "stock": 24,
-    "aisle": "Aisle 5",
-    "isLocal": false
-  },
-  {
-    "barcode": "0002840016370",
-    "name": "Crispy Sea Salt Chips",
-    "brand": "Kettle Brand",
+    "barcode": "00970662",
+    "name": "Organic Mini Cheese Sandwich Crackers",
+    "brand": "Trader Joe's",
     "category": "Snacks",
-    "price": 4.29,
-    "stock": 2,
-    "aisle": "Aisle 3",
-    "isLocal": false
+    "price": 2.99,
+    "shelfStock": 12,
+    "backroomStock": 24,
+    "aisle": "Aisle 4",
+    "shelf": "Shelf B",
+    "reorderPoint": 5
   },
   {
-    "barcode": "0012345678905",
-    "name": "Dark Chocolate Bar",
-    "brand": "Lake & Loom",
+    "barcode": "194346054916",
+    "name": "Pitted Prunes",
+    "brand": "Great Value",
+    "category": "Dried Fruit",
+    "price": 3.47,
+    "shelfStock": 2,
+    "backroomStock": 18,
+    "aisle": "Aisle 3",
+    "shelf": "Shelf B",
+    "reorderPoint": 5
+  },
+  {
+    "barcode": "071641866614",
+    "name": "Dry Erase Markers (4 pack, fine tip)",
+    "brand": "Expo",
+    "category": "Office Supplies",
+    "price": 5.99,
+    "shelfStock": 2,
+    "backroomStock": 0,
+    "aisle": "Aisle 9",
+    "shelf": "Shelf A",
+    "reorderPoint": 4
+  },
+  {
+    "barcode": "028400355841",
+    "name": "Ruffles Cheddar & Sour Cream Potato Chips",
+    "brand": "Ruffles",
+    "category": "Chips",
+    "price": 4.99,
+    "shelfStock": 0,
+    "backroomStock": 0,
+    "aisle": "Aisle 4",
+    "shelf": "Shelf D",
+    "reorderPoint": 5
+  },
+  {
+    "barcode": "00515092",
+    "name": "Crispy Rice Milk Chocolate Bar",
+    "brand": "Trader Joe's",
     "category": "Candy",
-    "price": 2.99,
-    "stock": 31,
-    "aisle": "Aisle 7 · Checkout",
-    "isLocal": false
+    "price": 2.49,
+    "shelfStock": 14,
+    "backroomStock": 30,
+    "aisle": "Aisle 6",
+    "shelf": "Shelf A",
+    "reorderPoint": 6
+  },
+  {
+    "barcode": "00731621",
+    "name": "Chocolate Croissants",
+    "brand": "Trader Joe's",
+    "category": "Bakery",
+    "price": 3.99,
+    "shelfStock": 10,
+    "backroomStock": 12,
+    "aisle": "Aisle 1",
+    "shelf": "Shelf C",
+    "reorderPoint": 4
   }
 ]

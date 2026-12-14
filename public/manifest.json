@@ -1,6 +1,6 @@
 {
-  "name": "Local Grocery Scanner",
-  "short_name": "GroceryScan",
+  "name": "Shelf Check",
+  "short_name": "Shelf Check",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#e9f5fc",
