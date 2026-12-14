@@ -12,15 +12,15 @@
     "reorderPoint": 5
   },
   {
-    "barcode": "194346054916",
-    "name": "Pitted Prunes",
-    "brand": "Great Value",
-    "category": "Dried Fruit",
-    "price": 3.47,
+    "barcode": "00380287",
+    "name": "Spanakopita",
+    "brand": "Trader Joe's",
+    "category": "Frozen",
+    "price": 4.99,
     "shelfStock": 2,
-    "backroomStock": 18,
-    "aisle": "Aisle 3",
-    "shelf": "Shelf B",
+    "backroomStock": 15,
+    "aisle": "Aisle 8",
+    "shelf": "Freezer B",
     "reorderPoint": 5
   },
   {
@@ -36,16 +36,28 @@
     "reorderPoint": 4
   },
   {
-    "barcode": "028400355841",
-    "name": "Ruffles Cheddar & Sour Cream Potato Chips",
-    "brand": "Ruffles",
-    "category": "Chips",
-    "price": 4.99,
+    "barcode": "00602907",
+    "name": "Smoked Paprika",
+    "brand": "Trader Joe's",
+    "category": "Spices",
+    "price": 2.29,
     "shelfStock": 0,
     "backroomStock": 0,
-    "aisle": "Aisle 4",
-    "shelf": "Shelf D",
-    "reorderPoint": 5
+    "aisle": "Aisle 5",
+    "shelf": "Shelf A",
+    "reorderPoint": 3
+  },
+  {
+    "barcode": "00514682",
+    "name": "Chamomile Herbal Tea",
+    "brand": "Trader Joe's",
+    "category": "Tea",
+    "price": 2.49,
+    "shelfStock": 9,
+    "backroomStock": 20,
+    "aisle": "Aisle 7",
+    "shelf": "Shelf C",
+    "reorderPoint": 4
   },
   {
     "barcode": "00515092",
@@ -70,5 +82,29 @@
     "aisle": "Aisle 1",
     "shelf": "Shelf C",
     "reorderPoint": 4
+  },
+  {
+    "barcode": "194346054916",
+    "name": "Pitted Prunes",
+    "brand": "Great Value",
+    "category": "Dried Fruit",
+    "price": 3.47,
+    "shelfStock": 11,
+    "backroomStock": 18,
+    "aisle": "Aisle 3",
+    "shelf": "Shelf B",
+    "reorderPoint": 5
+  },
+  {
+    "barcode": "028400355841",
+    "name": "Ruffles Cheddar & Sour Cream Potato Chips",
+    "brand": "Ruffles",
+    "category": "Chips",
+    "price": 4.99,
+    "shelfStock": 8,
+    "backroomStock": 20,
+    "aisle": "Aisle 4",
+    "shelf": "Shelf D",
+    "reorderPoint": 5
   }
 ]
