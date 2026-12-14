@@ -6,18 +6,24 @@ const supportedFormats = [
   Html5QrcodeSupportedFormats.QR_CODE
 ];
 
-const scanner = new Html5Qrcode('reader', { formatsToSupport: supportedFormats });
+const scanner = new Html5Qrcode('reader', {
+  formatsToSupport: supportedFormats,
+  experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+});
 const startButton = document.getElementById('start-scan');
 const stopButton = document.getElementById('stop-scan');
 const scannerStatus = document.getElementById('scanner-status');
 const searchForm = document.getElementById('search-form');
 const barcodeInput = document.getElementById('barcode-input');
 const imageInput = document.getElementById('image-input');
+const cameraImageInput = document.getElementById('camera-image-input');
+const takePhotoButton = document.getElementById('take-photo');
 const uploadButton = document.getElementById('upload-image');
 const result = document.getElementById('result');
 const recentList = document.getElementById('recent-list');
 const recentCount = document.getElementById('recent-count');
 const readerPlaceholder = document.getElementById('reader-placeholder');
+const scanGuide = document.getElementById('scan-guide');
 const offlineBanner = document.getElementById('offline-banner');
 const workspace = document.querySelector('.workspace');
 const managerView = document.getElementById('manager-view');
@@ -30,6 +36,7 @@ const reportStorageKey = 'shelf-check-pending-reports';
 
 let scannerRunning = false;
 let lastDetectedBarcode = '';
+let barcodeConfirmed = false;
 let recentScans = [];
 let flushingReports = false;
 
@@ -90,21 +97,43 @@ function updateScannerButtons() {
 async function startScanner() {
   if (scannerRunning) return;
 
+  lastDetectedBarcode = '';
+  barcodeConfirmed = false;
+
   try {
     await scanner.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 250, height: 150 }, aspectRatio: 1.7 },
+      {
+        fps: 15,
+        qrbox: (viewfinderWidth, viewfinderHeight) => ({
+          width: Math.floor(viewfinderWidth * 0.85),
+          height: Math.floor(viewfinderHeight * 0.4)
+        }),
+        videoConstraints: {
+          facingMode: 'environment',
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          advanced: [{ focusMode: 'continuous' }]
+        }
+      },
       (decodedText) => {
-        if (decodedText === lastDetectedBarcode) return;
+        if (barcodeConfirmed) return;
+        if (decodedText !== lastDetectedBarcode) {
+          lastDetectedBarcode = decodedText;
+          setScannerStatus('Barcode read once. Hold it steady to confirm.');
+          return;
+        }
+
+        barcodeConfirmed = true;
         lastDetectedBarcode = decodedText;
-        setScannerStatus(`Barcode detected: ${decodedText}`);
+        setScannerStatus(`Barcode confirmed: ${decodedText}`);
         stopScanner().finally(() => lookupProduct(decodedText));
       },
       () => {}
     );
     scannerRunning = true;
-    lastDetectedBarcode = '';
     readerPlaceholder.hidden = true;
+    scanGuide.hidden = false;
     updateScannerButtons();
     setScannerStatus('Camera is on. Hold a barcode inside the frame.');
   } catch (error) {
@@ -124,6 +153,7 @@ async function stopScanner() {
     scannerRunning = false;
     updateScannerButtons();
     readerPlaceholder.hidden = false;
+    scanGuide.hidden = true;
   }
 }
 
@@ -491,8 +521,10 @@ searchForm.addEventListener('submit', (event) => {
   lookupProduct(barcodeInput.value);
 });
 uploadButton.addEventListener('click', () => imageInput.click());
-imageInput.addEventListener('change', async () => {
-  const image = imageInput.files[0];
+takePhotoButton.addEventListener('click', () => cameraImageInput.click());
+
+async function scanImageFile(input) {
+  const image = input.files[0];
   if (!image) return;
 
   if (scannerRunning) await stopScanner();
@@ -504,9 +536,12 @@ imageInput.addEventListener('change', async () => {
   } catch (error) {
     setScannerStatus('No readable barcode found in that image. Try a clearer, well-lit photo.');
   } finally {
-    imageInput.value = '';
+    input.value = '';
   }
-});
+}
+
+imageInput.addEventListener('change', () => scanImageFile(imageInput));
+cameraImageInput.addEventListener('change', () => scanImageFile(cameraImageInput));
 
 renderRecentScans();
 updateOfflineBanner();

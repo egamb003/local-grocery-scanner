@@ -44,10 +44,16 @@
             <span class="scan-icon" aria-hidden="true">⌗</span>
           </div>
 
-          <div id="reader" class="reader" aria-label="Camera barcode scanner">
-            <div class="reader-placeholder" id="reader-placeholder">
-              <span class="viewfinder" aria-hidden="true"><i></i></span>
-              <p>Camera preview appears here</p>
+          <div class="reader-shell">
+            <div id="reader" class="reader" aria-label="Camera barcode scanner">
+              <div class="reader-placeholder" id="reader-placeholder">
+                <span class="viewfinder" aria-hidden="true"><i></i></span>
+                <p>Camera preview appears here</p>
+              </div>
+            </div>
+            <div id="scan-guide" class="scan-guide" aria-hidden="true" hidden>
+              <span class="scan-guide-frame"></span>
+              <span class="scan-guide-hint">Line up the barcode inside the frame</span>
             </div>
           </div>
           <p id="scanner-status" class="scanner-status" role="status">Ready when you are. Camera access may be requested.</p>
@@ -56,6 +62,8 @@
             <button id="start-scan" class="button button-primary" type="button"><span aria-hidden="true">◉</span> Start scan</button>
             <button id="stop-scan" class="button button-secondary" type="button" disabled><span aria-hidden="true">■</span> Stop scan</button>
           </div>
+          <input id="camera-image-input" class="visually-hidden" type="file" accept="image/*" capture="environment">
+          <button id="take-photo" class="button button-primary photo-button" type="button"><span aria-hidden="true">▧</span> Take photo of barcode</button>
 
           <div class="divider"><span>OR LOOK IT UP</span></div>
           <form id="search-form" class="search-form">
